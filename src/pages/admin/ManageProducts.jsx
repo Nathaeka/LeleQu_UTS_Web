@@ -28,18 +28,18 @@ export const ManageProducts = () => {
     description: '',
     grade: 'Konsumsi (8–10 ekor/kg)',
     price_per_kg: 25000,
-    image_url: '/public/assets/foto/Ikan_lele_segar_5b6a360e.jpg',
+    image_url: '/assets/foto/Ikan_lele_segar_5b6a360e.jpg',
     is_available: true,
     min_order: '3 kg',
     characteristics: 'Ukuran seragam, Daging padat & kenyal, Bebas bau lumpur',
   });
 
   const availableImagePresets = [
-    { label: 'Lele Segar Baskom', url: '/public/assets/foto/Ikan_lele_segar_5b6a360e.jpg' },
-    { label: 'Lele Frozen Vacuum', url: '/public/assets/foto/lele_frozen_577f6962.jpg' },
-    { label: 'Fillet Lele Boneless', url: '/public/assets/foto/lele_fillet_ab2007db.jpg' },
-    { label: 'Rolade Lele Siap Masak', url: '/public/assets/foto/Rolade_lele_1c433422.jpg' },
-    { label: 'Kolam LeleQu Bobotsari', url: '/public/assets/foto/kolam_lele_tok_18245844.jpeg' },
+    { label: 'Lele Segar Baskom', url: '/assets/foto/Ikan_lele_segar_5b6a360e.jpg' },
+    { label: 'Lele Frozen Vacuum', url: '/assets/foto/lele_frozen_577f6962.jpg' },
+    { label: 'Fillet Lele Boneless', url: '/assets/foto/lele_fillet_ab2007db.jpg' },
+    { label: 'Rolade Lele Siap Masak', url: '/assets/foto/Rolade_lele_1c433422.jpg' },
+    { label: 'Kolam LeleQu Bobotsari', url: '/assets/foto/kolam_lele_tok_18245844.jpeg' },
   ];
 
   const filteredProducts = useMemo(() => {
@@ -61,7 +61,7 @@ export const ManageProducts = () => {
       description: '',
       grade: 'Konsumsi (8–10 ekor/kg)',
       price_per_kg: 25000,
-      image_url: '/public/assets/foto/Ikan_lele_segar_5b6a360e.jpg',
+      image_url: '/assets/foto/Ikan_lele_segar_5b6a360e.jpg',
       is_available: true,
       min_order: '3 kg',
       characteristics: 'Ukuran seragam, Daging padat & kenyal, Bebas bau lumpur',

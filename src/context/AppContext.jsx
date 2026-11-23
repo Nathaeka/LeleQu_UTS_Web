@@ -18,6 +18,7 @@ const sanitizeLoadedProducts = (items) => {
       ...p,
       name: cleanName,
       grade: (p.grade || '').replace(/Grade\s*/gi, '').trim(),
+      image_url: (p.image_url || '').replace(/^\/public\//, '/'),
       description: (p.description || '')
         .replace(/Sangkuriang/gi, 'pilihan')
         .replace(/Grade/gi, 'ukuran'),
@@ -111,7 +112,7 @@ export const AppProvider = ({ children }) => {
     try {
       const storedEdits = localStorage.getItem('lelequ_articles_v2');
       if (storedEdits) {
-        setArticles(JSON.parse(storedEdits));
+        setArticles(sanitizeLoadedArticles(JSON.parse(storedEdits)));
         setLoadingArticles(false);
         return;
       }
@@ -121,12 +122,13 @@ export const AppProvider = ({ children }) => {
         throw new Error(`Gagal memuat data artikel (HTTP ${response.status})`);
       }
       const data = await response.json();
-      setArticles(data);
-      localStorage.setItem('lelequ_articles_v2', JSON.stringify(data));
+      const sanitized = sanitizeLoadedArticles(data);
+      setArticles(sanitized);
+      localStorage.setItem('lelequ_articles_v2', JSON.stringify(sanitized));
     } catch (err) {
       console.warn('Fetch articles failed, using fallback:', err.message);
       setErrorArticles(err.message);
-      setArticles(initialArticles);
+      setArticles(sanitizeLoadedArticles(initialArticles));
     } finally {
       setLoadingArticles(false);
     }
