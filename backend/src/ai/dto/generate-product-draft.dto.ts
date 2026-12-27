@@ -1,4 +1,3 @@
-// Assisted-by: Antigravity:Gemini Neon (2026-12-27)
 import { IsNotEmpty, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class GenerateProductDraftDto {

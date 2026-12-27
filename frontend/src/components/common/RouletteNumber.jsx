@@ -1,4 +1,3 @@
-// Assisted-by: Antigravity:gemini-4-argon (2026-12-27)
 import React, { useState, useEffect, useRef } from 'react';
 
 const RouletteNumber = ({

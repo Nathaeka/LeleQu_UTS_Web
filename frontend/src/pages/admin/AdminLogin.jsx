@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
 import { Waves, Lock, Mail, ArrowLeft, ShieldCheck, User, AlertCircle } from 'lucide-react';
 
-// Assisted-by: Antigravity:Gemini 4 Neon (2026-12-15)
 export const AdminLogin = () => {
   const [mode, setMode] = useState('login');
   const [name, setName] = useState('');

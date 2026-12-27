@@ -8,7 +8,6 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { getJwtExpiresIn, getJwtSecret } from './jwt.config';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
-// Assisted-by: Antigravity:Gemini 4 Neon (2026-12-15)
 @Module({
   imports: [
     UsersModule,

@@ -10,7 +10,6 @@ export interface JwtPayload {
   name: string;
 }
 
-// Assisted-by: Antigravity:Gemini 4 Neon (2026-12-15)
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(private readonly usersService: UsersService) {

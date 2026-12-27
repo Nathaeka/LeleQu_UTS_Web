@@ -1,4 +1,3 @@
-// Assisted-by: Antigravity:Gemini Neon (2026-12-27)
 import { AI_ENDPOINT } from '../config/api.js';
 import { getAccessToken } from './authApi.js';
 

@@ -1,4 +1,3 @@
-// Assisted-by: Antigravity:Gemini Neon (2026-12-27)
 import {
   BadGatewayException,
   Injectable,

@@ -2,7 +2,6 @@ import { AUTH_ENDPOINT } from '../config/api.js';
 
 export const AUTH_STORAGE_KEY = 'lelequ_admin_session';
 
-// Assisted-by: Antigravity:Gemini 4 Neon (2026-12-15)
 export const getStoredAuth = () => {
   for (const storage of [localStorage, sessionStorage]) {
     try {
