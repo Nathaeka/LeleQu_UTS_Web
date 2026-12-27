@@ -3,7 +3,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProductsService } from './products.service';
 
-// Assisted-by: Antigravity:Gemini 4 Hydrogen (2026-12-08)
 describe('ProductsService', () => {
   let service: ProductsService;
 

@@ -1,4 +1,3 @@
-// Assisted-by: Antigravity:gemini-4-hydrogen (2026-12-13)
 import React, { useEffect, useRef, useState } from 'react';
 
 const MAX_FISH = 14;
