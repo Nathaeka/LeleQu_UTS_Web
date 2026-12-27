@@ -5,3 +5,4 @@ export const API_BASE_URL = (
 
 export const PRODUCTS_ENDPOINT = `${API_BASE_URL}/products`;
 export const AUTH_ENDPOINT = `${API_BASE_URL}/auth`;
+export const AI_ENDPOINT = `${API_BASE_URL}/ai`;

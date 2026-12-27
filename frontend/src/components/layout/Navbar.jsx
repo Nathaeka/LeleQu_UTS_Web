@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import { Menu, X, ShoppingBag, ShieldCheck } from 'lucide-react';
+import { Menu, X, ShoppingBag } from 'lucide-react';
 
 export const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const { currentAdmin, openOrderModal } = useApp();
+  const { openOrderModal } = useApp();
 
   const navLinks = [
     { name: 'Beranda', path: '/' },
@@ -62,25 +62,8 @@ export const Navbar = () => {
             ))}
           </nav>
 
-          {/* Zone 3: Actions (CTA & Admin Link) */}
+          {/* Zone 3: Actions (CTA) */}
           <div className="hidden lg:flex items-center gap-4 shrink-0">
-            {currentAdmin ? (
-              <Link
-                to="/admin"
-                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-[#E8F3E9] text-[#123F2E] hover:bg-[#78B98B]/30 transition-colors"
-              >
-                <ShieldCheck className="w-4 h-4 text-[#1B6044]" />
-                <span>Dashboard CMS</span>
-              </Link>
-            ) : (
-              <Link
-                to="/admin/login"
-                className="text-xs font-medium text-[#6B786F] hover:text-[#123F2E] transition-colors px-2 py-1"
-              >
-                Admin Login
-              </Link>
-            )}
-
             <button
               onClick={() => openOrderModal()}
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-[#1B6044] hover:bg-[#123F2E] rounded-xl shadow-xs transition-all active:scale-[0.98] cursor-pointer"
@@ -140,14 +123,6 @@ export const Navbar = () => {
               <ShoppingBag className="w-4 h-4" />
               <span>Pesan Lele (Pickup Only)</span>
             </button>
-
-            <Link
-              to={currentAdmin ? '/admin' : '/admin/login'}
-              onClick={() => setMobileMenuOpen(false)}
-              className="text-center text-xs font-medium text-neutral-600 py-2 hover:text-[#123F2E]"
-            >
-              {currentAdmin ? 'Buka Dashboard Admin (CMS)' : 'Login Admin CMS'}
-            </Link>
           </div>
         </div>
       )}

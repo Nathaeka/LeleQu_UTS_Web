@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
 import { ScrollReveal } from '../common/ScrollReveal.jsx';
-import { MapPin, Phone, Mail, Instagram, Facebook, AlertCircle, Shield } from 'lucide-react';
+import { MapPin, Phone, Mail, Instagram, Facebook, AlertCircle } from 'lucide-react';
 
 export const Footer = () => {
   const { settings } = useApp();
@@ -169,16 +169,7 @@ export const Footer = () => {
         {/* Bottom row */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
           <p>© {new Date().getFullYear()} LeleQu Indonesia. Seluruh hak cipta dilindungi.</p>
-          <div className="flex items-center gap-6">
-            <span>Budidaya & Pasokan Ikan Lele Segar</span>
-            <Link
-              to="/admin/login"
-              className="flex items-center gap-1 hover:text-white transition-colors"
-            >
-              <Shield className="w-3.5 h-3.5" />
-              <span>Admin Portal</span>
-            </Link>
-          </div>
+          <span>Budidaya & Pasokan Ikan Lele Segar</span>
         </div>
       </ScrollReveal>
     </footer>
