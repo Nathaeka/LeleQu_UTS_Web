@@ -117,9 +117,10 @@ export const OrderPage = () => {
     setErrors(validationErrors);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validate();
+    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
     setErrors(validationErrors);
     setTouched({
       customerName: true,
@@ -135,24 +136,50 @@ export const OrderPage = () => {
       return;
     }
 
-    // Process order simulation (frontend UTS)
-    const orderResult = addOrder({
-      customer_name: customerName.trim(),
-      customer_phone: customerPhone.trim(),
-      product_id: currentProduct.id,
-      product_name: currentProduct.name,
-      product_grade: currentProduct.grade,
-      price_per_kg: currentProduct.price_per_kg,
-      quantity_kg: Number(quantityKg),
-      total_price: subtotal,
-      pickup_date: pickupDate,
-      pickup_time: pickupTime,
-      notes: notes.trim(),
-      pickup_location: settings.pickup_address,
-    });
+    try {
+      const response = await fetch(`${API_URL}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: customerName.trim(),
+          customerPhone: customerPhone.trim(),
+          productId: Number(currentProduct.id),
+          quantityKg: Number(quantityKg),
+          pickupDate,
+          pickupTime,
+          notes: notes.trim() || undefined,
+        }),
+      });
 
-    setCreatedOrder(orderResult);
-    showToast('Pesanan berhasil dibuat! Silakan konfirmasi via WhatsApp.', 'success');
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.message || 'Gagal menyimpan pesanan ke server.');
+      }
+
+      const savedOrder = await response.json();
+
+      // Tetap simpan ke AppContext lokal agar ringkasan & kode pesanan langsung tampil
+      const orderResult = addOrder({
+        order_number: `LQ-${String(savedOrder.id).padStart(4, '0')}`,
+        customer_name: savedOrder.customerName,
+        customer_phone: savedOrder.customerPhone,
+        product_id: savedOrder.productId,
+        product_name: currentProduct.name,
+        product_grade: currentProduct.grade,
+        price_per_kg: currentProduct.price_per_kg,
+        quantity_kg: savedOrder.quantityKg,
+        total_price: savedOrder.totalPrice,
+        pickup_date: pickupDate,
+        pickup_time: savedOrder.pickupTime,
+        notes: savedOrder.notes || '',
+        pickup_location: settings.pickup_address,
+      });
+
+      setCreatedOrder(orderResult);
+      showToast('Pesanan berhasil dibuat! Admin sudah menerima notifikasi.', 'success');
+    } catch (err) {
+      showToast(err.message || 'Terjadi kesalahan saat mengirim pesanan.', 'error');
+    }
   };
 
   const getWhatsAppUrl = () => {

@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ShoppingBag } from 'lucide-react';
 
 export const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const { openOrderModal } = useApp();
+  const navigate = useNavigate();
 
   const navLinks = [
     { name: 'Beranda', path: '/' },
@@ -44,7 +43,6 @@ export const Navbar = () => {
             </div>
           </Link>
 
-          {/* Zone 2: Navigation Links */}
           {/* Zone 2 & 3: Navigation Links + CTA (sejajar di kanan) */}
           <div className="hidden md:flex items-center gap-6 lg:gap-8">
             <nav className="flex items-center gap-6 text-sm font-medium text-[#202923]">
@@ -52,11 +50,10 @@ export const Navbar = () => {
                 <Link
                   key={link.path}
                   to={link.path}
-                  className={`whitespace-nowrap transition-colors py-1 ${
-                    isActive(link.path)
+                  className={`whitespace-nowrap transition-colors py-1 ${isActive(link.path)
                       ? 'text-[#1B6044] font-semibold border-b-2 border-[#1B6044]'
                       : 'text-[#6B786F] hover:text-[#123F2E]'
-                  }`}
+                    }`}
                 >
                   {link.name}
                 </Link>
@@ -64,7 +61,7 @@ export const Navbar = () => {
             </nav>
 
             <button
-              onClick={() => openOrderModal()}
+              onClick={() => navigate('/order')}
               className="hidden lg:inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-[#1B6044] hover:bg-[#123F2E] rounded-xl shadow-xs transition-all active:scale-[0.98] cursor-pointer shrink-0"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
@@ -75,8 +72,8 @@ export const Navbar = () => {
           {/* Mobile hamburger button */}
           <div className="flex md:hidden items-center gap-2">
             <button
-              onClick={() => openOrderModal()}
-              className="px-3 py-1.5 text-xs font-bold text-white bg-[#1B6044] rounded-lg"
+              onClick={() => navigate('/order')}
+              className="px-3 py-1.5 text-xs font-bold text-white bg-[#1B6044] rounded-lg cursor-pointer"
             >
               Pesan Lele
             </button>
@@ -100,11 +97,10 @@ export const Navbar = () => {
                 key={link.path}
                 to={link.path}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`px-3 py-2.5 rounded-lg text-base font-medium transition-colors ${
-                  isActive(link.path)
+                className={`px-3 py-2.5 rounded-lg text-base font-medium transition-colors ${isActive(link.path)
                     ? 'bg-[#E8F3E9] text-[#123F2E] font-semibold'
                     : 'text-neutral-700 hover:bg-neutral-50'
-                }`}
+                  }`}
               >
                 {link.name}
               </Link>
@@ -115,9 +111,9 @@ export const Navbar = () => {
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
-                openOrderModal();
+                navigate('/order');
               }}
-              className="w-full text-center px-4 py-3 text-sm font-bold text-white bg-[#1B6044] hover:bg-[#123F2E] rounded-xl shadow-xs flex items-center justify-center gap-2"
+              className="w-full text-center px-4 py-3 text-sm font-bold text-white bg-[#1B6044] hover:bg-[#123F2E] rounded-xl shadow-xs flex items-center justify-center gap-2 cursor-pointer"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>Pesan Lele (Pickup Only)</span>

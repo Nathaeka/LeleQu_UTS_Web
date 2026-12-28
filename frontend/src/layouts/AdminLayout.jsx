@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
 import { ToastContainer } from '../components/common/Toast.jsx';
@@ -12,6 +12,8 @@ import {
   Menu,
   X,
   User,
+  ShoppingBag,
+  Bell,
 } from 'lucide-react';
 
 export const AdminLayout = () => {
@@ -19,6 +21,32 @@ export const AdminLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [unreadOrders, setUnreadOrders] = useState(0);
+
+  useEffect(() => {
+    if (!currentAdmin) return;
+
+    const fetchUnread = async () => {
+      const token =
+        localStorage.getItem('token') || localStorage.getItem('access_token') || '';
+      if (!token) return;
+      try {
+        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+        const res = await fetch(`${apiUrl}/orders/unread-count`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        setUnreadOrders(data.unreadCount || 0);
+      } catch {
+        // Diamkan jika backend sedang offline
+      }
+    };
+
+    fetchUnread();
+    const interval = setInterval(fetchUnread, 30000);
+    return () => clearInterval(interval);
+  }, [currentAdmin, location.pathname]);
 
   // If not authenticated, redirect to login
   if (!currentAdmin) {
@@ -27,6 +55,7 @@ export const AdminLayout = () => {
 
   const navItems = [
     { name: 'Overview', path: '/admin', icon: LayoutDashboard, exact: true },
+    { name: 'Pesanan Masuk', path: '/admin/orders', icon: ShoppingBag, badge: unreadOrders },
     { name: 'Data Produk', path: '/admin/products', icon: Fish },
     { name: 'Kelola Artikel', path: '/admin/articles', icon: FileText },
     { name: 'Pengaturan Website', path: '/admin/settings', icon: Settings },
@@ -74,16 +103,20 @@ export const AdminLayout = () => {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
-                  active
+                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${active
                     ? 'bg-[#123F2E] text-white shadow-xs'
                     : 'text-[#6B786F] hover:bg-neutral-50 hover:text-[#202923]'
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-3">
                   <Icon className={`w-4 h-4 ${active ? 'text-[#78B98B]' : 'text-neutral-400'}`} />
                   <span>{item.name}</span>
                 </div>
+                {item.badge > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold">
+                    {item.badge}
+                  </span>
+                )}
               </Link>
             );
           })}
@@ -163,16 +196,20 @@ export const AdminLayout = () => {
                     key={item.path}
                     to={item.path}
                     onClick={() => setMobileSidebarOpen(false)}
-                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold ${
-                      active
+                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold ${active
                         ? 'bg-[#123F2E] text-white'
                         : 'text-[#6B786F] hover:bg-neutral-50 hover:text-[#202923]'
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center gap-3">
                       <Icon className="w-4 h-4" />
                       <span>{item.name}</span>
                     </div>
+                    {item.badge > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold">
+                        {item.badge}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
@@ -218,6 +255,19 @@ export const AdminLayout = () => {
           </div>
 
           <div className="flex items-center gap-4">
+            <Link
+              to="/admin/orders"
+              className="relative p-2 rounded-xl bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 text-[#123F2E] transition-colors"
+              title="Pesanan Masuk"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadOrders > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">
+                  {unreadOrders}
+                </span>
+              )}
+            </Link>
+
             <Link
               to="/admin/products"
               className="px-3.5 py-2 text-xs font-bold text-[#1B6044] bg-[#E8F3E9] hover:bg-[#78B98B]/30 rounded-xl transition-colors flex items-center gap-1.5"

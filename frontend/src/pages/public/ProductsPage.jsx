@@ -12,15 +12,16 @@ import {
   AlertCircle,
   Fish,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export const ProductsPage = () => {
+  const navigate = useNavigate();
   const {
     products,
     loadingProducts,
     errorProducts,
     fetchProducts,
     settings,
-    openOrderModal,
   } = useApp();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -97,7 +98,7 @@ export const ProductsPage = () => {
             </div>
 
             <button
-              onClick={() => openOrderModal()}
+              onClick={() => navigate('/order')}
               className="px-5 py-2.5 bg-[#1B6044] hover:bg-[#123F2E] text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors shrink-0 self-stretch sm:self-auto justify-center cursor-pointer"
             >
               <ShoppingBag className="w-4 h-4" />
