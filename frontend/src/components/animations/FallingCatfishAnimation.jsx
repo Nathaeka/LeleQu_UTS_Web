@@ -34,22 +34,13 @@ const STATIC_REDUCED_MOTION_FISH = [
   { x: 288, y: 342, angle: 26, scale: 0.92, flip: true, color: '#315D50', opacity: 0.95 },
 ];
 
-/**
- * Computes the inner half-width of the tapered basket at a given Y coordinate.
- */
 function getBasketHalfWidthAtY(y) {
   const t = Math.max(0, Math.min(1, (y - BASKET_TOP_Y) / (BASKET_BOTTOM_Y - BASKET_TOP_Y)));
   return BASKET_TOP_HALF_W + (BASKET_BOTTOM_HALF_W - BASKET_TOP_HALF_W) * t;
 }
 
-/**
- * 2D solid curved C-shape silhouette of a catfish centered at (0, 0),
- * matching the reference: rounded head down-left, 3 curved barbels,
- * 2 smooth pectoral fins, graceful curved body, and rounded notched fan tail.
- */
 const CatfishSilhouette = ({ color, opacity }) => (
   <g fill={color} fillOpacity={opacity}>
-    {/* Three curved barbels (kumis) at the rounded snout */}
     <path
       d="M -21 15 C -28 13, -31 18, -29 24"
       fill="none"
@@ -74,14 +65,8 @@ const CatfishSilhouette = ({ color, opacity }) => (
       strokeWidth="1.9"
       strokeLinecap="round"
     />
-
-    {/* Upper-left pectoral fin behind the head */}
     <path d="M -14 3 C -16 -4, -12 -6, -9 -1 C -10 2, -12 3, -14 3 Z" />
-
-    {/* Lower-right pectoral fin behind the head */}
     <path d="M -4 14 C 2 19, 8 19, 7 14 C 5 11, 0 11, -4 14 Z" />
-
-    {/* Main curved C-shape body + rounded head + rounded notched fan tail */}
     <path
       d="
         M -21 21
@@ -103,9 +88,17 @@ const CatfishSilhouette = ({ color, opacity }) => (
 
 export const FallingCatfishAnimation = ({ className = '' }) => {
   const containerRef = useRef(null);
+  const svgRef = useRef(null);
   const fishGroupRefs = useRef([]);
+  const overlayFishRefs = useRef([]);
   const stackGroupRef = useRef(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+
+  const bodiesRef = useRef([]);
+  const draggedIdxRef = useRef(null);
+  const pointerOffsetRef = useRef({ x: 0, y: 0 });
+  const lastPointerRef = useRef({ x: 0, y: 0, time: 0 });
+  const throwVelRef = useRef({ vx: 0, vy: 0 });
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -114,6 +107,90 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
     const handleChange = (e) => setReducedMotion(e.matches);
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
+  const getSvgCoords = (clientX, clientY) => {
+    const svg = svgRef.current;
+    if (!svg) return { x: 0, y: 0 };
+    const pt = svg.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return { x: 0, y: 0 };
+    const transformed = pt.matrixTransform(ctm.inverse());
+    return { x: transformed.x, y: transformed.y };
+  };
+
+  const handleFishPointerDown = (idx, e) => {
+    const b = bodiesRef.current[idx];
+    if (!b || !b.active || b.state === 'popping') return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const pos = getSvgCoords(e.clientX, e.clientY);
+    draggedIdxRef.current = idx;
+    b.state = 'grabbed';
+    b.settled = false;
+    b.vx = 0;
+    b.vy = 0;
+    b.vAngle = 0;
+
+    pointerOffsetRef.current = { x: b.x - pos.x, y: b.y - pos.y };
+    lastPointerRef.current = { x: pos.x, y: pos.y, time: performance.now() };
+    throwVelRef.current = { vx: 0, vy: 0 };
+  };
+
+  useEffect(() => {
+    const handlePointerMove = (e) => {
+      const idx = draggedIdxRef.current;
+      if (idx === null) return;
+
+      const b = bodiesRef.current[idx];
+      if (!b) return;
+
+      const pos = getSvgCoords(e.clientX, e.clientY);
+      const now = performance.now();
+      const dt = Math.max(0.008, (now - lastPointerRef.current.time) / 1000);
+
+      const vx = (pos.x - lastPointerRef.current.x) / dt;
+      const vy = (pos.y - lastPointerRef.current.y) / dt;
+      throwVelRef.current = {
+        vx: Math.max(-950, Math.min(950, vx * 0.65)),
+        vy: Math.max(-950, Math.min(950, vy * 0.65)),
+      };
+
+      b.x = pos.x + pointerOffsetRef.current.x;
+      b.y = pos.y + pointerOffsetRef.current.y;
+      b.angle = Math.max(-45, Math.min(45, throwVelRef.current.vx * 0.05));
+
+      lastPointerRef.current = { x: pos.x, y: pos.y, time: now };
+    };
+
+    const handlePointerUp = () => {
+      const idx = draggedIdxRef.current;
+      if (idx === null) return;
+
+      const b = bodiesRef.current[idx];
+      if (b) {
+        b.state = 'thrown';
+        b.vx = throwVelRef.current.vx;
+        b.vy = throwVelRef.current.vy;
+        b.vAngle = throwVelRef.current.vx * 0.35 + (Math.random() - 0.5) * 40;
+        b.settled = false;
+      }
+      draggedIdxRef.current = null;
+    };
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
   }, []);
 
   useEffect(() => {
@@ -127,12 +204,13 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
     let spawnedCount = 0;
     let cyclePauseTimer = 0;
     let fadeOpacity = 1;
-    let phase = 'spawning'; // 'spawning' | 'resting' | 'fading'
+    let phase = 'spawning';
 
     const bodies = Array.from({ length: MAX_FISH }, (_, idx) => {
       const variant = FISH_VARIANTS[idx % FISH_VARIANTS.length];
       return {
         active: false,
+        state: 'falling', // 'falling' | 'grabbed' | 'thrown' | 'popping'
         x: BASKET_CENTER_X,
         y: -60,
         vx: 0,
@@ -145,19 +223,44 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
         swayFreq: 1.8 + (idx % 4) * 0.4,
         swayAmp: 14 + (idx % 3) * 6,
         swayPhase: idx * 1.3,
+        popTimer: 0,
+        popScale: 1,
+        popOpacity: 1,
         settled: false,
       };
     });
+    bodiesRef.current = bodies;
+
+    const respawnFishAtTop = (b) => {
+      const spread = (Math.random() - 0.5) * 116;
+      b.active = true;
+      b.state = 'falling';
+      b.settled = false;
+      b.x = BASKET_CENTER_X + spread;
+      b.y = -36 - Math.random() * 20;
+      b.vx = (Math.random() - 0.5) * 18;
+      b.vy = 62 + Math.random() * 38;
+      b.angle = (Math.random() - 0.5) * 20;
+      b.vAngle = (Math.random() - 0.5) * 20;
+      b.popTimer = 0;
+      b.popScale = 1;
+      b.popOpacity = 1;
+    };
 
     const resetAllBodies = () => {
       for (let i = 0; i < bodies.length; i += 1) {
+        if (bodies[i].state === 'grabbed' || bodies[i].state === 'popping') continue;
         bodies[i].active = false;
+        bodies[i].state = 'falling';
         bodies[i].y = -60;
         bodies[i].settled = false;
+        bodies[i].popTimer = 0;
+        bodies[i].popScale = 1;
+        bodies[i].popOpacity = 1;
         const el = fishGroupRefs.current[i];
-        if (el) {
-          el.setAttribute('transform', 'translate(-200, -200)');
-        }
+        const ov = overlayFishRefs.current[i];
+        if (el) el.setAttribute('transform', 'translate(-200, -200)');
+        if (ov) ov.setAttribute('transform', 'translate(-200, -200)');
       }
       spawnedCount = 0;
       spawnTimer = 0.15;
@@ -170,16 +273,7 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
 
     const spawnNextFish = () => {
       if (spawnedCount >= MAX_FISH) return;
-      const b = bodies[spawnedCount];
-      const spread = (Math.random() - 0.5) * 116;
-      b.active = true;
-      b.settled = false;
-      b.x = BASKET_CENTER_X + spread;
-      b.y = -36 - Math.random() * 20;
-      b.vx = (Math.random() - 0.5) * 18;
-      b.vy = 62 + Math.random() * 38;
-      b.angle = (Math.random() - 0.5) * 20;
-      b.vAngle = (Math.random() - 0.5) * 20;
+      respawnFishAtTop(bodies[spawnedCount]);
       spawnedCount += 1;
       nextSpawnDelay = 0.42 + Math.random() * 0.45;
     };
@@ -218,6 +312,7 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
     const stepPhysics = (dt, elapsedSec) => {
       const gravity = 285;
       const restitution = 0.22;
+      const anyInteracting = bodies.some((b) => b.active && b.state !== 'falling');
 
       if (phase === 'spawning') {
         spawnTimer += dt;
@@ -226,36 +321,94 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
           spawnNextFish();
         }
         const allSettled =
-          spawnedCount === MAX_FISH && bodies.every((b) => !b.active || b.settled);
+          spawnedCount === MAX_FISH &&
+          !anyInteracting &&
+          bodies.every((b) => !b.active || b.settled);
         if (allSettled) {
           phase = 'resting';
           cyclePauseTimer = 0;
         }
       } else if (phase === 'resting') {
-        cyclePauseTimer += dt;
-        if (cyclePauseTimer >= 4.2) {
-          phase = 'fading';
-          cyclePauseTimer = 0;
+        if (!anyInteracting) {
+          cyclePauseTimer += dt;
+          if (cyclePauseTimer >= 4.2) {
+            phase = 'fading';
+            cyclePauseTimer = 0;
+          }
         }
       } else if (phase === 'fading') {
-        cyclePauseTimer += dt;
-        fadeOpacity = Math.max(0, 1 - cyclePauseTimer / 0.9);
-        if (stackGroupRef.current) {
-          stackGroupRef.current.style.opacity = String(fadeOpacity);
-        }
-        if (fadeOpacity <= 0) {
-          resetAllBodies();
+        if (!anyInteracting) {
+          cyclePauseTimer += dt;
+          fadeOpacity = Math.max(0, 1 - cyclePauseTimer / 0.9);
+          if (stackGroupRef.current) {
+            stackGroupRef.current.style.opacity = String(fadeOpacity);
+          }
+          if (fadeOpacity <= 0) {
+            resetAllBodies();
+          }
         }
       }
 
-      // Integrate positions
       for (let i = 0; i < bodies.length; i += 1) {
         const b = bodies[i];
         if (!b.active) continue;
 
+        if (b.state === 'grabbed') continue;
+
+        if (b.state === 'thrown') {
+          b.vy += gravity * 1.45 * dt;
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.angle += b.vAngle * dt;
+          b.vx *= 0.992;
+
+          // Cek apakah dilempar tepat ke dalam mulut keranjang
+          if (
+            b.y >= BASKET_TOP_Y - 12 &&
+            b.y <= BASKET_BOTTOM_Y &&
+            Math.abs(b.x - BASKET_CENTER_X) <= BASKET_TOP_HALF_W
+          ) {
+            b.state = 'falling';
+            continue;
+          }
+
+          // Jika menyentuh tanah (bawah kotak) atau keluar sisi kotak -> animasi pop lalu turun lagi dari atas
+          const hitGround = b.y > VIEWBOX_H - 18;
+          const outSide = b.x < 18 || b.x > VIEWBOX_W - 18;
+
+          if (hitGround || outSide) {
+            b.state = 'popping';
+            b.popTimer = 0;
+            b.x = Math.max(24, Math.min(VIEWBOX_W - 24, b.x));
+            b.y = Math.min(VIEWBOX_H - 18, b.y);
+            b.vx = 0;
+            b.vy = 0;
+            b.vAngle = 0;
+          }
+          continue;
+        }
+
+        if (b.state === 'popping') {
+          // Efek pop: membesar cepat sebentar (0 - 0.1s), lalu mengecil & memudar (0.1 - 0.28s)
+          b.popTimer += dt;
+          if (b.popTimer < 0.1) {
+            const p = b.popTimer / 0.1;
+            b.popScale = 1 + p * 0.45;
+            b.popOpacity = 1;
+          } else if (b.popTimer < 0.28) {
+            const p = (b.popTimer - 0.1) / 0.18;
+            b.popScale = 1.45 * (1 - p);
+            b.popOpacity = Math.max(0, 1 - p);
+          } else {
+            // Selesai pop -> muncul lagi jatuh dari atas
+            respawnFishAtTop(b);
+          }
+          continue;
+        }
+
+        // State default: 'falling'
         b.vy += gravity * dt;
 
-        // Gentle sway + soft funneling toward basket mouth while falling
         if (b.y < BASKET_TOP_Y - 10) {
           const swayForce = Math.sin(elapsedSec * b.swayFreq + b.swayPhase) * b.swayAmp;
           b.vx += swayForce * dt * 1.2;
@@ -278,15 +431,15 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
         clampToBasket(b);
       }
 
-      // Pairwise collision between active fish (2 iterations for stable stacking)
+      // Pairwise collision hanya untuk ikan yang di state 'falling'
       for (let iter = 0; iter < 2; iter += 1) {
         for (let i = 0; i < bodies.length; i += 1) {
           const a = bodies[i];
-          if (!a.active) continue;
+          if (!a.active || a.state !== 'falling') continue;
 
           for (let j = i + 1; j < bodies.length; j += 1) {
             const b = bodies[j];
-            if (!b.active) continue;
+            if (!b.active || b.state !== 'falling') continue;
 
             const dx = b.x - a.x;
             const dy = b.y - a.y;
@@ -326,26 +479,27 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
           }
         }
 
-        // Re-clamp to basket walls & floor after collision separation
         for (let i = 0; i < bodies.length; i += 1) {
-          if (bodies[i].active) {
+          if (bodies[i].active && bodies[i].state === 'falling') {
             clampToBasket(bodies[i]);
           }
         }
       }
 
-      // Check settled state & render transforms directly to SVG DOM
+      // Render transform ke layer dalam atau overlay (tetap ter-clip di dalam kotak putih)
       for (let i = 0; i < bodies.length; i += 1) {
         const b = bodies[i];
         const el = fishGroupRefs.current[i];
-        if (!el) continue;
+        const ov = overlayFishRefs.current[i];
+        if (!el || !ov) continue;
 
         if (!b.active) {
           el.setAttribute('transform', 'translate(-200, -200)');
+          ov.setAttribute('transform', 'translate(-200, -200)');
           continue;
         }
 
-        if (b.y > BASKET_TOP_Y + 8) {
+        if (b.state === 'falling' && b.y > BASKET_TOP_Y + 8) {
           const speed = Math.hypot(b.vx, b.vy);
           if (speed < 15) {
             b.settled = true;
@@ -355,11 +509,19 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
           }
         }
 
-        const scaleX = b.flip ? -b.scale : b.scale;
-        el.setAttribute(
-          'transform',
-          `translate(${b.x.toFixed(1)}, ${b.y.toFixed(1)}) rotate(${b.angle.toFixed(1)}) scale(${scaleX}, ${b.scale})`
-        );
+        const currentScale = b.state === 'popping' ? b.scale * b.popScale : b.scale;
+        const scaleX = b.flip ? -currentScale : currentScale;
+        const tf = `translate(${b.x.toFixed(1)}, ${b.y.toFixed(1)}) rotate(${b.angle.toFixed(1)}) scale(${scaleX.toFixed(3)}, ${currentScale.toFixed(3)})`;
+
+        if (b.state === 'falling') {
+          el.setAttribute('transform', tf);
+          ov.setAttribute('transform', 'translate(-999, -999)');
+          ov.style.opacity = '1';
+        } else {
+          el.setAttribute('transform', 'translate(-999, -999)');
+          ov.setAttribute('transform', tf);
+          ov.style.opacity = b.state === 'popping' ? String(b.popOpacity) : '1';
+        }
       }
     };
 
@@ -412,16 +574,16 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
     <div
       ref={containerRef}
       className={`relative w-full overflow-hidden rounded-lg bg-[#F3F5F4] border border-[#D8DFDC]/60 select-none ${className}`}
-      aria-label="Animasi ikan lele jatuh ke dalam keranjang bambu"
+      aria-label="Animasi ikan lele jatuh ke dalam keranjang bambu yang bisa ditangkap dan dilempar"
       role="img"
     >
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${VIEWBOX_W} ${VIEWBOX_H}`}
-        className="w-full h-auto block"
+        className="w-full h-auto block overflow-hidden touch-none"
         preserveAspectRatio="xMidYMid meet"
       >
         <defs>
-          {/* Clip fish to full sky above rim, and strictly inside inner basket cavity below rim */}
           <clipPath id="fishInteriorClip">
             <path
               d={`
@@ -438,14 +600,12 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
             />
           </clipPath>
 
-          {/* Inner cavity depth gradient */}
           <linearGradient id="basketInteriorGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#6D5A42" />
             <stop offset="45%" stopColor="#544430" />
             <stop offset="100%" stopColor="#3F3222" />
           </linearGradient>
 
-          {/* Front basket clip */}
           <clipPath id="basketFrontClip">
             <path
               d={`
@@ -461,7 +621,6 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
 
         {/* LAYER 1: Minimalist Pond Backdrop & Decorations */}
         <g aria-hidden="true">
-          {/* Subtle vertical falling motion lines */}
           <g stroke="#D8DFDC" strokeWidth="1.2" strokeLinecap="round" opacity="0.75">
             <line x1="175" y1="30" x2="175" y2="120" strokeDasharray="6 10" />
             <line x1="220" y1="55" x2="220" y2="165" strokeDasharray="4 12" />
@@ -470,7 +629,6 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
             <line x1="350" y1="35" x2="350" y2="115" strokeDasharray="6 9" />
           </g>
 
-          {/* Subtle rising bubbles */}
           <g fill="none" stroke="#AFC5B9" strokeWidth="1.2" opacity="0.55">
             <circle cx="132" cy="240" r="4" />
             <circle cx="144" cy="212" r="2.5" />
@@ -479,7 +637,6 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
             <circle cx="260" cy="195" r="3" />
           </g>
 
-          {/* Abstract water waves at bottom */}
           <path
             d="M 0 385 Q 130 368 260 384 T 520 380 L 520 440 L 0 440 Z"
             fill="#C9D9D2"
@@ -491,7 +648,6 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
             opacity="0.38"
           />
 
-          {/* Simple aquatic plants on bottom-left & bottom-right */}
           <g fill="#AFC5B9" opacity="0.55">
             <path d="M 34 440 Q 22 390 42 355 Q 52 395 48 440 Z" />
             <path d="M 52 440 Q 58 398 78 372 Q 74 408 66 440 Z" />
@@ -501,13 +657,11 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
             <path d="M 464 440 Q 456 400 438 376 Q 444 410 452 440 Z" />
           </g>
 
-          {/* Soft shadow under the basket */}
           <ellipse cx={BASKET_CENTER_X} cy={BASKET_BOTTOM_Y + 12} rx="98" ry="12" fill="#806C50" opacity="0.18" />
         </g>
 
-        {/* LAYER 2 & 3: Back Oval Rim & Dark Interior Cavity (Behind Fish) */}
+        {/* LAYER 2 & 3: Back Oval Rim & Dark Interior Cavity */}
         <g aria-hidden="true">
-          {/* Dark interior hollow cavity */}
           <path
             d={`
               M ${BASKET_CENTER_X - BASKET_RIM_RX + 4} ${BASKET_TOP_Y}
@@ -518,8 +672,6 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
             `}
             fill="url(#basketInteriorGrad)"
           />
-
-          {/* Back oval rim lip (upper arc) */}
           <path
             d={`M ${BASKET_CENTER_X - BASKET_RIM_RX} ${BASKET_TOP_Y} A ${BASKET_RIM_RX} ${BASKET_RIM_RY} 0 0 1 ${BASKET_CENTER_X + BASKET_RIM_RX} ${BASKET_TOP_Y}`}
             fill="none"
@@ -536,38 +688,39 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
           />
         </g>
 
-        {/* LAYER 4: Clipped Fish Physics Layer (Enters Through Oval Mouth, Stays Inside Cavity) */}
+        {/* LAYER 4: Clipped Fish Physics Layer */}
         <g clipPath="url(#fishInteriorClip)">
           <g ref={stackGroupRef}>
             {reducedMotion
               ? STATIC_REDUCED_MOTION_FISH.map((fish, idx) => (
+                <g
+                  key={idx}
+                  transform={`translate(${fish.x}, ${fish.y}) rotate(${fish.angle}) scale(${fish.flip ? -fish.scale : fish.scale}, ${fish.scale})`}
+                >
+                  <CatfishSilhouette color={fish.color} opacity={fish.opacity} />
+                </g>
+              ))
+              : Array.from({ length: MAX_FISH }, (_, idx) => {
+                const variant = FISH_VARIANTS[idx % FISH_VARIANTS.length];
+                return (
                   <g
                     key={idx}
-                    transform={`translate(${fish.x}, ${fish.y}) rotate(${fish.angle}) scale(${fish.flip ? -fish.scale : fish.scale}, ${fish.scale})`}
+                    ref={(el) => {
+                      fishGroupRefs.current[idx] = el;
+                    }}
+                    transform="translate(-200, -200)"
+                    className="cursor-grab active:cursor-grabbing"
+                    onPointerDown={(e) => handleFishPointerDown(idx, e)}
                   >
-                    <CatfishSilhouette color={fish.color} opacity={fish.opacity} />
+                    <CatfishSilhouette color={variant.color} opacity={variant.opacity} />
                   </g>
-                ))
-              : Array.from({ length: MAX_FISH }, (_, idx) => {
-                  const variant = FISH_VARIANTS[idx % FISH_VARIANTS.length];
-                  return (
-                    <g
-                      key={idx}
-                      ref={(el) => {
-                        fishGroupRefs.current[idx] = el;
-                      }}
-                      transform="translate(-200, -200)"
-                    >
-                      <CatfishSilhouette color={variant.color} opacity={variant.opacity} />
-                    </g>
-                  );
-                })}
+                );
+              })}
           </g>
         </g>
 
-        {/* LAYER 5: Woven Bamboo Basket Front Wall & Front Oval Rim (Occludes Fish Inside) */}
+        {/* LAYER 5: Woven Bamboo Basket Front Wall & Front Oval Rim */}
         <g aria-hidden="true">
-          {/* Base tapered front body */}
           <path
             d={`
               M ${BASKET_CENTER_X - BASKET_RIM_RX} ${BASKET_TOP_Y}
@@ -579,15 +732,11 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
             fill="#A58B65"
           />
 
-          {/* Simple woven bamboo pattern clipped to front wall */}
           <g clipPath="url(#basketFrontClip)">
-            {/* Horizontal weave bands */}
             <g stroke="#806C50" strokeWidth="2" opacity="0.55" fill="none">
               <path d={`M ${BASKET_CENTER_X - 108} 368 Q ${BASKET_CENTER_X} 384 ${BASKET_CENTER_X + 108} 368`} />
               <path d={`M ${BASKET_CENTER_X - 96} 386 Q ${BASKET_CENTER_X} 402 ${BASKET_CENTER_X + 96} 386`} />
             </g>
-
-            {/* Vertical / diagonal bamboo ribs */}
             <g stroke="#806C50" strokeWidth="2.2" opacity="0.45" fill="none">
               <line x1="170" y1="344" x2="192" y2="410" />
               <line x1="200" y1="350" x2="214" y2="412" />
@@ -597,8 +746,6 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
               <line x1="320" y1="350" x2="306" y2="412" />
               <line x1="350" y1="344" x2="328" y2="410" />
             </g>
-
-            {/* Subtle right-side shading */}
             <path
               d={`
                 M 278 ${BASKET_TOP_Y}
@@ -612,7 +759,6 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
             />
           </g>
 
-          {/* Front Oval Rim Lip with thickness & #C58B2B highlight */}
           <path
             d={`M ${BASKET_CENTER_X - BASKET_RIM_RX} ${BASKET_TOP_Y} A ${BASKET_RIM_RX} ${BASKET_RIM_RY} 0 0 0 ${BASKET_CENTER_X + BASKET_RIM_RX} ${BASKET_TOP_Y}`}
             fill="none"
@@ -629,6 +775,28 @@ export const FallingCatfishAnimation = ({ className = '' }) => {
             strokeLinecap="round"
           />
         </g>
+
+        {/* LAYER 6: Overlay untuk ikan yang sedang dipegang / dilempar / pop (tetap ter-clip di kotak putih) */}
+        {!reducedMotion && (
+          <g>
+            {Array.from({ length: MAX_FISH }, (_, idx) => {
+              const variant = FISH_VARIANTS[idx % FISH_VARIANTS.length];
+              return (
+                <g
+                  key={`ov-${idx}`}
+                  ref={(el) => {
+                    overlayFishRefs.current[idx] = el;
+                  }}
+                  transform="translate(-999, -999)"
+                  className="cursor-grabbing"
+                  onPointerDown={(e) => handleFishPointerDown(idx, e)}
+                >
+                  <CatfishSilhouette color={variant.color} opacity={variant.opacity} />
+                </g>
+              );
+            })}
+          </g>
+        )}
       </svg>
     </div>
   );
