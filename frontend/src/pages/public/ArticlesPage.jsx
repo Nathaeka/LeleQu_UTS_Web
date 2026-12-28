@@ -115,47 +115,47 @@ export const ArticlesPage = () => {
                 onClick={() => handleSelectArticle(featuredArticle)}
                 className="group cursor-pointer bg-white rounded-lg border border-[#D8DFDC] hover:border-[#1B6044] overflow-hidden transition-colors grid grid-cols-1 lg:grid-cols-12"
               >
-              <div className="lg:col-span-7 aspect-16/10 lg:aspect-auto relative bg-[#F3F5F4] border-b lg:border-b-0 lg:border-r border-[#D8DFDC] overflow-hidden">
-                <img
-                  src={featuredArticle.thumbnail}
-                  alt={featuredArticle.title}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    e.target.src = '/assets/foto/kolam_lele_8e878a5c.jpeg';
-                  }}
-                />
-              </div>
+                <div className="lg:col-span-7 aspect-16/10 lg:aspect-auto relative bg-[#F3F5F4] border-b lg:border-b-0 lg:border-r border-[#D8DFDC] overflow-hidden">
+                  <img
+                    src={featuredArticle.thumbnail}
+                    alt={featuredArticle.title}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.target.src = '/assets/foto/kolam_lele_8e878a5c.jpeg';
+                    }}
+                  />
+                </div>
 
-              <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6">
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                    <span className="px-2 py-0.5 rounded bg-[#FBF5E6] border border-[#C58B2B]/30 font-semibold text-[#926411]">
-                      Artikel Pilihan
+                <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                      <span className="px-2 py-0.5 rounded bg-[#FBF5E6] border border-[#C58B2B]/30 font-semibold text-[#926411]">
+                        Artikel Pilihan
+                      </span>
+                      <span className="font-semibold text-[#1B6044]">{featuredArticle.category}</span>
+                      <span className="text-[#52605C]">{featuredArticle.published_at}</span>
+                    </div>
+
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#123F2E] group-hover:text-[#1B6044] transition-colors leading-snug">
+                      {featuredArticle.title}
+                    </h2>
+
+                    <p className="text-sm text-[#52605C] line-clamp-4 leading-relaxed">
+                      {featuredArticle.content}
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-[#D8DFDC] flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-2 text-[#18201E] font-medium">
+                      <User className="w-4 h-4 text-[#1B6044]" />
+                      <span>{featuredArticle.author}</span>
+                    </div>
+                    <span className="font-semibold text-[#1B6044] group-hover:text-[#123F2E] transition-colors">
+                      Baca selengkapnya
                     </span>
-                    <span className="font-semibold text-[#1B6044]">{featuredArticle.category}</span>
-                    <span className="text-[#52605C]">{featuredArticle.published_at}</span>
                   </div>
-
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#123F2E] group-hover:text-[#1B6044] transition-colors leading-snug">
-                    {featuredArticle.title}
-                  </h2>
-
-                  <p className="text-sm text-[#52605C] line-clamp-4 leading-relaxed">
-                    {featuredArticle.content}
-                  </p>
                 </div>
-
-                <div className="pt-4 border-t border-[#D8DFDC] flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2 text-[#18201E] font-medium">
-                    <User className="w-4 h-4 text-[#1B6044]" />
-                    <span>{featuredArticle.author}</span>
-                  </div>
-                  <span className="font-semibold text-[#1B6044] group-hover:text-[#123F2E] transition-colors">
-                    Baca selengkapnya
-                  </span>
-                </div>
-              </div>
               </div>
             </ScrollReveal>
           </section>
@@ -184,11 +184,10 @@ export const ArticlesPage = () => {
                       <button
                         key={c.value}
                         onClick={() => setSelectedCategory(c.value)}
-                        className={`relative px-3.5 py-2 text-xs rounded-lg font-medium whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
-                          active
+                        className={`relative px-3.5 py-2 text-xs rounded-lg font-medium whitespace-nowrap transition-colors shrink-0 cursor-pointer ${active
                             ? 'text-white font-semibold'
                             : 'bg-white text-[#52605C] hover:text-[#123F2E] border border-[#D8DFDC]'
-                        }`}
+                          }`}
                       >
                         {active && (
                           <motion.span
@@ -230,9 +229,14 @@ export const ArticlesPage = () => {
                 </button>
               </ScrollReveal>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="flex flex-wrap justify-center gap-6">
                 {filteredArticles.map((art, idx) => (
-                  <ScrollReveal key={art.id} direction="up" delay={(idx % 3) * 0.07}>
+                  <ScrollReveal
+                    key={art.id}
+                    direction="up"
+                    delay={(idx % 3) * 0.07}
+                    className="w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]"
+                  >
                     <ArticleCard
                       article={art}
                       onSelect={handleSelectArticle}

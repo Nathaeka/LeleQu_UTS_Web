@@ -13,7 +13,6 @@ export const Navbar = () => {
     { name: 'Tentang Kami', path: '/about' },
     { name: 'Produk Ikan', path: '/products' },
     { name: 'Artikel', path: '/articles' },
-    { name: 'Pemesanan', path: '/order' },
     { name: 'Hubungi Kami', path: '/contact' },
   ];
 
@@ -46,27 +45,27 @@ export const Navbar = () => {
           </Link>
 
           {/* Zone 2: Navigation Links */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[#202923]">
-            {navLinks.map((link) => (
-              <Link
-                key={link.path}
-                to={link.path}
-                className={`whitespace-nowrap transition-colors py-1 ${
-                  isActive(link.path)
-                    ? 'text-[#1B6044] font-semibold border-b-2 border-[#1B6044]'
-                    : 'text-[#6B786F] hover:text-[#123F2E]'
-                }`}
-              >
-                {link.name}
-              </Link>
-            ))}
-          </nav>
+          {/* Zone 2 & 3: Navigation Links + CTA (sejajar di kanan) */}
+          <div className="hidden md:flex items-center gap-6 lg:gap-8">
+            <nav className="flex items-center gap-6 text-sm font-medium text-[#202923]">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  className={`whitespace-nowrap transition-colors py-1 ${
+                    isActive(link.path)
+                      ? 'text-[#1B6044] font-semibold border-b-2 border-[#1B6044]'
+                      : 'text-[#6B786F] hover:text-[#123F2E]'
+                  }`}
+                >
+                  {link.name}
+                </Link>
+              ))}
+            </nav>
 
-          {/* Zone 3: Actions (CTA) */}
-          <div className="hidden lg:flex items-center gap-4 shrink-0">
             <button
               onClick={() => openOrderModal()}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-[#1B6044] hover:bg-[#123F2E] rounded-xl shadow-xs transition-all active:scale-[0.98] cursor-pointer"
+              className="hidden lg:inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-[#1B6044] hover:bg-[#123F2E] rounded-xl shadow-xs transition-all active:scale-[0.98] cursor-pointer shrink-0"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               <span>Pesan Lele</span>
