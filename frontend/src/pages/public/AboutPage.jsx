@@ -275,13 +275,6 @@ export const AboutPage = () => {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <button
-                onClick={() => openOrderModal()}
-                className="px-5 py-3 rounded-lg bg-[#C58B2B] hover:bg-[#B07A22] text-[#123F2E] font-bold text-sm transition-colors flex items-center gap-2"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span>Formulir Pesan Lele</span>
-              </button>
               <Link
                 to="/products"
                 className="px-5 py-3 rounded-lg bg-transparent hover:bg-white/10 text-white font-semibold text-sm border border-white/25 transition-colors"

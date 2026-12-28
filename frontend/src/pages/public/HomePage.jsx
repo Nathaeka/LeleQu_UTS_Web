@@ -106,13 +106,6 @@ export const HomePage = () => {
 
             {/* CTAs */}
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <button
-                onClick={() => openOrderModal()}
-                className="px-6 py-3.5 rounded-xl bg-[#78B98B] hover:bg-[#78B98B]/90 text-[#123F2E] font-bold text-sm flex items-center gap-2 shadow-lg transition-all active:scale-[0.98] cursor-pointer"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span>Pesan Lele (Pickup Only)</span>
-              </button>
               <Link
                 to="/products"
                 className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 backdrop-blur-xs transition-colors"
@@ -247,15 +240,6 @@ export const HomePage = () => {
               </h2>
               <div className="p-3.5 rounded-r-xl bg-[#E8F3E9] border-l-4 border-[#1B6044] text-sm text-[#123F2E] leading-relaxed">
                 Seluruh pesanan LeleQu diambil langsung di lokasi kolam kami. Saat ini kami belum menyediakan layanan pengantaran guna memastikan kondisi ikan tetap segar dan timbangan transparan.
-              </div>
-              <div className="pt-2">
-                <button
-                  onClick={() => openOrderModal()}
-                  className="px-5 py-2.5 bg-[#1B6044] hover:bg-[#123F2E] text-white text-sm font-semibold rounded-xl inline-flex items-center gap-2 transition-colors cursor-pointer"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>Buat Pesanan Sekarang</span>
-                </button>
               </div>
             </ScrollReveal>
 
@@ -427,43 +411,6 @@ export const HomePage = () => {
               </ScrollReveal>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* 7. ORDER CTA BAND */}
-      <section className="bg-white border-t border-neutral-200 py-16 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal
-            direction="up"
-            className="rounded-3xl bg-[#123F2E] text-white p-8 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-lg"
-          >
-            <div className="space-y-3 max-w-2xl">
-              <span className="inline-block text-xs font-bold tracking-wider uppercase text-[#78B98B]">
-                Layanan Pemesanan Lele
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                Pesan Ikan Lele Segar & Siap Ambil di Kolam
-              </h2>
-              <p className="text-sm sm:text-base text-white/80 leading-relaxed">
-                Jadwalkan pengambilan Anda sekarang dan timbang ikan lele segar langsung di kolam LeleQu Bobotsari.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <button
-                onClick={() => openOrderModal()}
-                className="px-6 py-3.5 rounded-xl bg-[#78B98B] hover:bg-[#78B98B]/90 text-[#123F2E] font-bold text-sm flex items-center gap-2 transition-colors cursor-pointer"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span>Formulir Pesan Lele</span>
-              </button>
-              <Link
-                to="/contact"
-                className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition-colors"
-              >
-                Lokasi & Kontak
-              </Link>
-            </div>
-          </ScrollReveal>
         </div>
       </section>
     </div>
