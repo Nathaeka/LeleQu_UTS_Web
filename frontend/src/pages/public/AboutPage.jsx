@@ -11,10 +11,17 @@ import {
   Leaf,
   Layers,
   ShoppingBag,
+  MapPin,
+  Phone,
+  Mail,
+  Clock,
+  ExternalLink,
+  MessageCircle,
+  Building,
 } from 'lucide-react';
 
 export const AboutPage = () => {
-  const { openOrderModal } = useApp();
+  const { openOrderModal, settings } = useApp();
 
   return (
     <div className="bg-white overflow-x-hidden">
@@ -175,7 +182,87 @@ export const AboutPage = () => {
         </div>
       </section>
 
-      {/* 5. CALL TO ACTION */}
+      {/* 5. LOKASI & PETA KOLAM */}
+      <section id="lokasi" className="bg-[#F3F5F4] border-t border-[#D8DFDC] py-16 lg:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <ScrollReveal direction="up" className="space-y-3 max-w-2xl">
+            <div className="w-10 h-0.5 bg-[#C58B2B]" />
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#123F2E] tracking-tight">
+              Lokasi & Operasional Kolam
+            </h2>
+            <p className="text-sm sm:text-base text-[#52605C] leading-relaxed">
+              Kunjungi langsung fasilitas budidaya LeleQu untuk pengambilan pesanan (Pickup Only) dan penimbangan terbuka.
+            </p>
+          </ScrollReveal>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            {/* Embedded Google Map */}
+            <ScrollReveal
+              direction="left"
+              className="lg:col-span-7 bg-white rounded-lg border border-[#D8DFDC] overflow-hidden h-full flex"
+            >
+              <iframe
+                title="Peta Lokasi Budidaya LeleQu"
+                src="https://maps.google.com/maps?q=Bobotsari,+Purbalingga,+Jawa+Tengah&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                className="w-full h-80 lg:h-full min-h-[320px] border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </ScrollReveal>
+
+            {/* Info Lokasi & Jam Operasional */}
+            <ScrollReveal direction="right" delay={0.08} className="lg:col-span-5 space-y-6">
+              <div className="bg-white rounded-lg p-6 border border-[#D8DFDC] space-y-4 text-xs">
+                <div className="space-y-1 p-3.5 rounded-r-lg bg-[#FBF5E6] border border-[#C58B2B]/30 border-l-4 border-l-[#C58B2B]">
+                  <span className="font-bold text-[#926411] flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#C58B2B]" />
+                    Titik Pengambilan / Penimbangan (Pickup Only)
+                  </span>
+                  <p className="text-[#926411]/90 leading-relaxed pl-5">
+                    {settings.pickup_address}
+                  </p>
+                </div>
+
+                <div className="space-y-1 p-3.5 rounded-lg bg-[#F3F5F4] border border-[#D8DFDC]">
+                  <span className="font-semibold text-[#123F2E] flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[#1B6044]" />
+                    Jadwal Operasional Kolam
+                  </span>
+                  <p className="text-[#18201E] font-medium pl-5">
+                    Senin – Minggu: 06:00 – 18:00 WIB
+                  </p>
+                  <p className="text-[#52605C] pl-5">
+                    Penimbangan & pengambilan sore mulai 15:30 WIB
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-[#123F2E] text-white rounded-lg p-6 space-y-4">
+                <div className="space-y-1">
+                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-[#C58B2B]" />
+                    <span>Peta Lokasi Budidaya LeleQu</span>
+                  </h4>
+                  <p className="text-xs text-white/75 pl-6">
+                    Bobotsari, Purbalingga, Jawa Tengah
+                  </p>
+                </div>
+                <a
+                  href="https://maps.google.com/?q=Bobotsari+Purbalingga"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2.5 px-4 rounded-lg bg-[#C58B2B] hover:bg-[#B07A22] text-xs font-bold text-[#123F2E] inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <span>Buka Petunjuk Arah di Maps</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </ScrollReveal>
+          </div>
+        </div>
+      </section>  
+
+      {/* 6. CALL TO ACTION */}
       <section className="bg-white border-t border-[#D8DFDC] py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal direction="up" className="rounded-lg bg-[#123F2E] text-white p-8 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
