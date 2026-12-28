@@ -53,6 +53,10 @@ const RouteFallback = () => (
   </div>
 );
 
+const ManageOrders = lazy(() =>
+  import('./pages/admin/ManageOrders.jsx').then((m) => ({ default: m.ManageOrders }))
+);
+
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
@@ -77,6 +81,7 @@ export default function App() {
               {/* Admin Dashboard Routes (Protected, /admin only) */}
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<DashboardOverview />} />
+                <Route path="orders" element={<ManageOrders />} />
                 <Route path="products" element={<ManageProducts />} />
                 <Route path="articles" element={<ManageArticles />} />
                 <Route path="settings" element={<ManageSettings />} />

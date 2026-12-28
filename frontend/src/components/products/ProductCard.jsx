@@ -1,10 +1,12 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useApp } from '../../context/AppContext.jsx';
 import { Eye, ShoppingBag } from 'lucide-react';
 
 export const ProductCard = ({ product }) => {
-  const { setSelectedProduct, openOrderModal } = useApp();
+  const { setSelectedProduct } = useApp();
+  const navigate = useNavigate();
 
   const formatRupiah = (val) => {
     return new Intl.NumberFormat('id-ID', {
@@ -16,7 +18,7 @@ export const ProductCard = ({ product }) => {
 
   const handleOrder = (e) => {
     e.stopPropagation();
-    openOrderModal(product);
+    navigate('/order', { state: { product } });
   };
 
   return (
